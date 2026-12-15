@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <title>Elektron Navbat Tizimi</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 30px auto; padding: 0 16px; }
+    form.box { border: 1px solid #ccc; padding: 16px; margin-bottom: 20px; border-radius: 6px; }
+    input, select, button { padding: 8px; margin: 4px 6px 4px 0; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    .msg { padding: 10px; background: #eef6ee; border: 1px solid #9c9; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+  <h1>Elektron Navbat Tizimi</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, msg in messages %}
+        <div class="msg">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <form class="box" method="POST" action="/tickets/create">
+    <h3>Yangi navbat olish</h3>
+    <input type="text" name="full_name" placeholder="Mijoz F.I.Sh." required />
+    <input type="text" name="phone" placeholder="Telefon (+998...)" required />
+    <select name="service_type_id" required>
+      {% for s in services %}
+        <option value="{{ s.id }}">{{ s.code }} — {{ s.name }} (~{{ s.avg_minutes }} daq)</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Navbat olish</button>
+  </form>
+
+  <form method="GET" action="/">
+    <input type="text" name="q" value="{{ q }}" placeholder="Raqam, ism, telefon yoki xizmat bo'yicha qidirish..." style="width: 340px;" />
+    <button type="submit">Qidirish</button>
+    {% if q %}<a href="/">Tozalash</a>{% endif %}
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Navbat</th>
+        <th>Mijoz</th>
+        <th>Telefon</th>
+        <th>Xizmat turi</th>
+        <th>Holat</th>
+        <th>Amallar</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tickets %}
+      <tr>
+        <td><strong>{{ t.ticket_number }}</strong></td>
+        <td>{{ t.client.full_name }}</td>
+        <td>{{ t.client.phone }}</td>
+        <td>{{ t.service_type.name }}</td>
+        <td>{{ t.status }}</td>
+        <td>
+          <form style="display:inline;" method="POST" action="/tickets/{{ t.id }}/status">
+            <select name="status">
+              <option value="Kutilmoqda" {% if t.status == "Kutilmoqda" %}selected{% endif %}>Kutilmoqda</option>
+              <option value="Chaqirilmoqda" {% if t.status == "Chaqirilmoqda" %}selected{% endif %}>Chaqirilmoqda</option>
+              <option value="Yakunlandi" {% if t.status == "Yakunlandi" %}selected{% endif %}>Yakunlandi</option>
+            </select>
+            <button type="submit">Yangilash</button>
+          </form>
+          <form style="display:inline;" method="POST" action="/tickets/{{ t.id }}/delete">
+            <button type="submit">O'chirish</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6">Navbatlar topilmadi.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>
